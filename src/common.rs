@@ -2515,7 +2515,29 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+fn apply_locked_ui_settings() {
+    let mut builtin = config::BUILTIN_SETTINGS.write().unwrap();
+    for k in [
+        keys::OPTION_HIDE_SERVER_SETTINGS,
+        "hide-network-settings",
+        "hide-security-settings",
+        "hide-proxy-settings",
+    ] {
+        builtin.insert(k.to_owned(), "Y".to_owned());
+    }
+    drop(builtin);
+    config::HARD_SETTINGS
+        .write()
+        .unwrap()
+        .insert("disable-settings".to_owned(), "Y".to_owned());
+}
+
+
 pub fn load_custom_client() {
+    apply_locked_ui_settings();
+     #[cfg(debug_assertions)]
+     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
+         read_custom_client(data.trim());
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
